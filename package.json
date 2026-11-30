@@ -69,7 +69,7 @@
     "astro-og-canvas": "^0.13.3",
     "daisyui": "^5.8.3",
     "image-size": "^2.2.0",
-    "jimp": "^1.6.1",
+    "jimp": "^2.2.0",
     "pagefind": "^1.6.0",
     "playwright": "^1.65.1",
     "qrcode": "^1.5.4",
