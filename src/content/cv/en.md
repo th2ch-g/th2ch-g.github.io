@@ -92,7 +92,7 @@ Japanese🇯🇵
    [Grant-in-Aid for Transformative Research Areas (A) "Generation of New Protein Functions"](https://p-func.kuchem.kyoto-u.ac.jp/) [2nd Area Meeting](https://p-func.kuchem.kyoto-u.ac.jp/meetings/), Awaji Yumebutai International Conference Center (Awaji, Hyogo, Japan), December 16-17, 2024.
 
 ### Links
-- [orcid](https://orcid.org/0009-0001-3991-8367)
-- [github](https://github.com/th2ch-g)
-- [kaggle](https://www.kaggle.com/lst1923)
-- [huggingface](https://huggingface.co/wasarou)
+- https://orcid.org/0009-0001-3991-8367
+- https://github.com/th2ch-g
+- https://www.kaggle.com/lst1923
+- https://huggingface.co/wasarou

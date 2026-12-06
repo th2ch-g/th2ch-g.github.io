@@ -90,7 +90,7 @@
    [学術変革領域研究(A)「蛋白質新機能生成」](https://p-func.kuchem.kyoto-u.ac.jp/) [第二回領域会議](https://p-func.kuchem.kyoto-u.ac.jp/meetings/), 淡路夢舞台国際会議場（兵庫県淡路市）, 2024年12月16–17日.
 
 ### リンク
-- [orcid](https://orcid.org/0009-0001-3991-8367)
-- [github](https://github.com/th2ch-g)
-- [kaggle](https://www.kaggle.com/lst1923)
-- [huggingface](https://huggingface.co/wasarou)
+- https://orcid.org/0009-0001-3991-8367
+- https://github.com/th2ch-g
+- https://www.kaggle.com/lst1923
+- https://huggingface.co/wasarou
