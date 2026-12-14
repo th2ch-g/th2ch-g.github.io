@@ -75,6 +75,9 @@
 
 ## その他（査読無し）
 
+### 受賞
+- [Student and Early Career Researcher Award](https://www.icbbs2026.org/main/pr_awards.htm), [International Conference on Biophysics and Biomedical Sciences (ICBBS 2026)](https://www.icbbs2026.org/)（第64回日本生物物理学会年会）, 2026年11月.
+
 ### ポスター発表
 
 1. <span class="cv-presenter-marker">◯</span> **<u>堀立樹</u>**, **森脇由隆**, **石谷隆一郎**.

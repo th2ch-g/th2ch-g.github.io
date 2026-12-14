@@ -77,6 +77,9 @@ Japanese🇯🇵
 
 ## Others (non-peer-reviewed)
 
+### Awards
+- [Student and Early Career Researcher Award](https://www.icbbs2026.org/main/pr_awards.htm), [International Conference on Biophysics and Biomedical Sciences (ICBBS 2026): The 64th Annual Meeting of the Biophysical Society of Japan](https://www.icbbs2026.org/), November 2026.
+
 ### Posters
 
 1. <span class="cv-presenter-marker">◯</span> **<u>Tatsuki Hori</u>**, **Yoshitaka Moriwaki**, **Ryuichiro Ishitani**.
