@@ -3,8 +3,11 @@ Japanese🇯🇵
 
 ## Education
 - B.Sc. (Science), Department of Life Science and Technology, School of Life Science and Technology, Tokyo Institute of Technology, 2019/4/1-2023/3/31
+  - Supervisor: [Prof. Takehiko Itoh](https://researchmap.jp/read0149281/?lang=english)
 - M.Sc. (Science), Life Science and Technology Course, Department of Life Science and Technology, School of Life Science and Technology, Institute of Science Tokyo (formerly Tokyo Institute of Technology), 2023/4/1-2025/3/31
+  - Supervisor: [Prof. Akio Kitao](https://researchmap.jp/read0052028/?lang=english)
 - Ph.D. (Science), Department of Computational Drug Discovery and Design, Department of Biomedical Sciences (Doctoral Program), Graduate School of Medical and Dental Sciences, Institute of Science Tokyo (formerly Tokyo Medical and Dental University), 2025/4/1-2028/3/31 (expected)
+  - Supervisor: [Prof. Ryuichiro Ishitani](https://researchmap.jp/Ryuichiro_Ishitani/?lang=english)
 
 ## Employment
 - [digzyme Inc.](https://www.digzyme.com/), 2023/10/1-2025/5/31, Student Intern
