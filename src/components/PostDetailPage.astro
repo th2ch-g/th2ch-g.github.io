@@ -33,8 +33,12 @@ const slug = localeSlug(post.id);
     { name: post.data.title },
   ]}
 >
-  <LocaleContent defaultLang={lang}>
-    {locales.includes('en') && <PostContent slot="en" post={post} lang="en" />}
-    {locales.includes('ja') && <PostContent slot="ja" post={post} lang="ja" />}
-  </LocaleContent>
+  {locales.length === 1 ? (
+    <PostContent post={post} lang={lang} />
+  ) : (
+    <LocaleContent defaultLang={lang}>
+      <PostContent slot="en" post={post} lang="en" />
+      <PostContent slot="ja" post={post} lang="ja" />
+    </LocaleContent>
+  )}
 </Base>

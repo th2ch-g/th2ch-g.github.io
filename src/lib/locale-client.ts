@@ -15,6 +15,15 @@ export function updateLanguageSwitcher(): void {
 
 export function setupLocaleLinks(): void {
   updateLanguageSwitcher();
+  const switcher = document.querySelector<HTMLElement>('.lang-switch');
+  if (switcher) {
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') switcher.dataset.tooltipDismissed = '';
+    });
+    for (const event of ['pointerenter', 'focusin']) {
+      switcher.addEventListener(event, () => { delete switcher.dataset.tooltipDismissed; });
+    }
+  }
   const lang: Lang = document.documentElement.lang === 'ja' ? 'ja' : 'en';
   document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
     const href = link.getAttribute('href') ?? '';

@@ -35,21 +35,6 @@ const currentPath = Astro.url.pathname.replace(/^\/(en|ja)(?=\/|$)/, '') || '/';
   ))}
 </div>}
 
-<script>
-  import { onReady } from '@/lib/dom-ready';
-
-  onReady(() => {
-    const switcher = document.querySelector<HTMLElement>('.lang-switch');
-    if (!switcher) return;
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') switcher.dataset.tooltipDismissed = '';
-    });
-    for (const event of ['pointerenter', 'focusin']) {
-      switcher.addEventListener(event, () => { delete switcher.dataset.tooltipDismissed; });
-    }
-  });
-</script>
-
 <style>
   .lang-switch {
     position: relative;

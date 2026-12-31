@@ -28,11 +28,14 @@ async function newPage(browser, options = {}) {
   return { page, requests, errors };
 }
 
-async function checkIcons(browser) {
+async function checkHomeLoading(browser) {
   for (const deviceScaleFactor of [1, 2, 3, 4]) {
     const { page, requests, errors } = await newPage(browser, { deviceScaleFactor });
     try {
       await page.goto(server.url, { waitUntil: 'networkidle' });
+      const scripts = requests.filter((url) => url.startsWith(server.url + '/') && new URL(url).pathname.endsWith('.js'));
+      assert.ok(scripts.length <= 3, `Home requested ${scripts.length} scripts: ${scripts.join(', ')}`);
+      assert.equal(await page.locator('#lightbox').count(), 0, 'Home includes the gallery overlay');
       const icon = page.locator('.brand-icon');
       if (!await icon.count()) continue;
       const image = await icon.evaluate(async (image) => {
@@ -141,7 +144,7 @@ try {
   for (const engine of browserEngines([chromium, firefox, webkit])) {
     const browser = await engine.launch();
     try {
-      await checkIcons(browser);
+      await checkHomeLoading(browser);
       for (const { path } of diagrams) await checkDiagramThemes(browser, path);
       const post = pages.find(({ path }) => /^\/posts\/[^/]+\/$/.test(path));
       if (post) await checkDiagramThemes(browser, post.path, true);

@@ -1,5 +1,8 @@
 import { Jimp } from 'jimp';
+import { constants } from 'node:zlib';
 import { ICON_SIZE, ICON_SIZES, MAX_ICON_BYTES, MAX_ICON_PIXELS, validateIconInput } from './icon-image.mjs';
+
+const pngOptions = { deflateStrategy: constants.Z_DEFAULT_STRATEGY };
 
 function buildIco(images) {
   const header = Buffer.alloc(6);
@@ -53,13 +56,13 @@ try {
     }
     image.mask(mask);
   }
-  const outputs = { 'icon.png': await image.getBuffer('image/png') };
+  const outputs = { 'icon.png': await image.getBuffer('image/png', pngOptions) };
   for (const size of ICON_SIZES) {
-    outputs[`icon-${size}.png`] = await image.clone().resize({ w: size, h: size }).getBuffer('image/png');
+    outputs[`icon-${size}.png`] = await image.clone().resize({ w: size, h: size }).getBuffer('image/png', pngOptions);
   }
   const icoImages = [];
   for (const size of [16, 32, 48]) {
-    icoImages.push({ size, png: await image.clone().resize({ w: size, h: size }).getBuffer('image/png') });
+    icoImages.push({ size, png: await image.clone().resize({ w: size, h: size }).getBuffer('image/png', pngOptions) });
   }
   outputs['favicon.ico'] = buildIco(icoImages);
   process.stdout.write(JSON.stringify(Object.fromEntries(

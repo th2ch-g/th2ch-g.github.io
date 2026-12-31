@@ -45,6 +45,19 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              codeSplitting: {
+                groups: [{ name: 'shared', tags: ['$initial'], minShareCount: 2 }],
+              },
+            },
+          },
+        },
+      },
+    },
   },
   // Skip sharp-based image optimization to avoid native build deps in CI.
   // Swap to the default service later by removing this if image optimization is needed.

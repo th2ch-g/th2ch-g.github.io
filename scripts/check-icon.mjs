@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync,
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deflateSync } from 'node:zlib';
-import { Jimp } from 'jimp';
+import { Jimp, PNGColorType } from 'jimp';
 import { ICON_SIZES, MAX_ICON_BYTES, renderIcon, validateIconInput } from './lib/icon-image.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -63,7 +63,8 @@ try {
   await assert.rejects(renderIcon(Buffer.alloc(MAX_ICON_BYTES + 1)), /byte limit/);
   await assert.rejects(renderIcon(Buffer.from('invalid image')));
 
-  const pixel = await new Jimp({ width: 1, height: 1, color: 0x112233ff }).getBuffer('image/png');
+  const pixel = await new Jimp({ width: 1, height: 1, color: 0x112233ff })
+    .getBuffer('image/png', { colorType: PNGColorType.COLOR_ALPHA, bitDepth: 8 });
   assert.equal((await renderIcon(tinyPng(pixel, { interlace: 1 }))).size, ICON_SIZES.length + 2);
   assert.throws(() => validateIconInput(tinyPng(pixel, { interlace: 1, bytes: 6 })), /larger|size|length/i);
   assert.throws(() => validateIconInput(tinyPng(pixel, { duplicate: true })), /header order/);

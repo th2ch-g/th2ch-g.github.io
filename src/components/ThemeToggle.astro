@@ -13,37 +13,6 @@ const label = tUi('theme.toggle');
   <Octicon name="moon" class="icon moon" />
 </button>
 
-<script>
-  import { onReady } from '@/lib/dom-ready';
-
-  // Pre-paint script in Base.astro already set html[data-theme]. This script
-  // wires the toggle button(s) and persists the choice in localStorage.
-  const STORAGE_KEY = 'theme';
-
-  function apply(theme: 'light' | 'dark') {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem(STORAGE_KEY, theme);
-    } catch {
-      // localStorage may be blocked (private mode, strict cookie settings); ignore.
-    }
-  }
-
-  // Wire on DOMContentLoaded — `<ClientRouter />` was removed, so the
-  // `astro:page-load` event is never dispatched. Astro module scripts
-  // are defer-loaded so `readyState` is usually already past 'loading',
-  // but we register both paths for safety.
-  function wireThemeToggles() {
-    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-        apply(current === 'dark' ? 'light' : 'dark');
-      });
-    });
-  }
-  onReady(wireThemeToggles);
-</script>
-
 <style>
   .theme-toggle {
     display: inline-flex;

@@ -5,7 +5,6 @@ import monaSansLatin from '@fontsource-variable/mona-sans/files/mona-sans-latin-
 import katexStyles from 'katex/dist/katex.min.css?url';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
-import Lightbox from '@/components/Lightbox.astro';
 import Shortcuts from '@/components/Shortcuts.astro';
 import { tUi, type Lang } from '@/i18n/ui';
 import { getProfileMeta } from '@/lib/content';
@@ -294,6 +293,37 @@ const japaneseMetadata = {
     </script>
     <link rel="preload" href={monaSansLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     {hasMath && <link rel="stylesheet" href={katexStyles} />}
+    <script>
+      import { onReady } from '@/lib/dom-ready';
+      import { setupLinkCardImages } from '@/lib/link-card-images';
+      import { setupCodeCopy } from '@/lib/code-copy';
+      import { setupLocaleLinks, updateLanguageSwitcher } from '@/lib/locale-client';
+      import { wireNavToggles } from '@/lib/nav-toggle';
+      import { setupSearch } from '@/lib/search';
+      import { wireShortcuts } from '@/lib/shortcuts';
+
+      wireNavToggles();
+      wireShortcuts();
+      onReady(() => {
+        setupLocaleLinks();
+        window.addEventListener('hashchange', updateLanguageSwitcher);
+        setupSearch();
+        setupLinkCardImages();
+        setupCodeCopy();
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const root = document.documentElement;
+            const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+            root.dataset.theme = theme;
+            try {
+              localStorage.setItem('theme', theme);
+            } catch {
+              // Keep the theme for this page when storage is blocked.
+            }
+          });
+        });
+      });
+    </script>
     <meta name="generator" content={Astro.generator} />
     <title>{documentTitle}</title>
     {metaDescription && <meta name="description" content={metaDescription} />}
@@ -384,7 +414,7 @@ const japaneseMetadata = {
       type="application/ld+json"
       set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
     />
-    <script is:inline define:vars={{ japaneseMetadata }}>
+    {locales.length > 1 && <script is:inline define:vars={{ japaneseMetadata }}>
       if (document.documentElement.lang === 'ja') {
         document.title = japaneseMetadata.documentTitle;
         document.querySelector('link[rel="canonical"]').href = japaneseMetadata.canonical;
@@ -414,7 +444,7 @@ const japaneseMetadata = {
         }
         document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(japaneseMetadata.jsonLd);
       }
-    </script>
+    </script>}
 
     {/* Privacy-respecting analytics (GoatCounter). No cookies, no PII.
         Guard on the inner endpoint, not the outer object — schema can
@@ -508,21 +538,9 @@ const japaneseMetadata = {
       <Fragment set:html={content} />
     </main>
     <Footer lang={lang} />
-    <Lightbox />
+    <slot name="overlay" />
     <Shortcuts lang={lang} />
 
-    <script>
-      import { onReady } from '@/lib/dom-ready';
-      import { setupLinkCardImages } from '@/lib/link-card-images';
-      import { setupCodeCopy } from '@/lib/code-copy';
-      import { setupLocaleLinks, updateLanguageSwitcher } from '@/lib/locale-client';
-      onReady(() => {
-        setupLocaleLinks();
-        window.addEventListener('hashchange', updateLanguageSwitcher);
-        setupLinkCardImages();
-        setupCodeCopy();
-      });
-    </script>
     <style is:global>
       /* Position code blocks before their client-side copy buttons attach. */
       main pre:not(.mermaid) { position: relative; }
