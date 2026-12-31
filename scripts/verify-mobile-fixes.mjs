@@ -492,9 +492,10 @@ try {
   }
   const previews = githubCards.locator('.link-card-thumb img');
   for (const preview of await previews.all()) {
-    assert.match(await preview.getAttribute('src') ?? '', /^\/github-og\//,
+    assert.match(await preview.evaluate((image) => image.dataset.postSrc || image.getAttribute('src')), /^\/github-og\//,
       'GitHub card still depends on an upstream preview image');
     await preview.scrollIntoViewIfNeeded();
+    await preview.and(detailPage.locator('img[src]')).waitFor();
     await preview.evaluate((image) => image.decode());
     assert.ok(await preview.evaluate((image) => image.naturalWidth > 0),
       'Self-hosted GitHub card image failed to decode');

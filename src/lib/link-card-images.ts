@@ -13,6 +13,6 @@ export function setupLinkCardImages(): void {
 
     image.addEventListener('error', removeFailedImage, { once: true });
     // Cached failures can precede the deferred module's event listeners.
-    if (image.complete && image.naturalWidth === 0) removeFailedImage();
+    if (!image.dataset.postSrc && image.complete && image.naturalWidth === 0) removeFailedImage();
   });
 }

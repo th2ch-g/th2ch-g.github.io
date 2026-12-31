@@ -23,8 +23,19 @@ const modules = import.meta.glob<{ default: ImageMetadata }>(
   '/src/content/gallery/*.{jpg,jpeg,png,webp,avif,svg}',
   { eager: true },
 );
+const thumbnails = import.meta.glob<ImageMetadata>('/.cache/gallery-thumbnails/*.webp', {
+  eager: true, import: 'default',
+});
+const sizes = '(max-width: 540px) calc(100vw - 2.5rem), (max-width: 900px) calc((min(100vw, 50rem) - 3.25rem) / 2), 15.34rem';
+const variants = new Map<string, ImageMetadata[]>();
+for (const [path, image] of Object.entries(thumbnails)) {
+  const file = path.split('/').pop()!.replace(/\.[\da-f]+\.\d+\.webp$/, '');
+  const list = variants.get(file) ?? [];
+  list.push(image);
+  variants.set(file, list);
+}
 const photos = Object.entries(modules).map(([path, mod]) => ({
-  path,
+  thumbnails: variants.get(path.split('/').pop()!),
   src: mod.default,
   bytes: statSync(resolve(path.slice(1))).size,
 }));
@@ -41,6 +52,12 @@ if (photos.length > 1) {
   photos.unshift(smallest);
 }
 const slideshowImages = photos.map((p) => p.src);
+// The slideshow already loads the first two originals.
+const tiles = photos.map(({ src, thumbnails }, index) => ({
+  src,
+  srcset: index < 2 || !thumbnails ? undefined
+    : [...thumbnails, src].map((image) => `${image.src} ${image.width}w`).join(', '),
+}));
 ---
 <Base lang={lang} title={tUi('nav.photos')} image={getLocaleFileUrl(lang, '/og/gallery.png')}>
   <Lightbox slot="overlay" />
@@ -52,7 +69,7 @@ const slideshowImages = photos.map((p) => p.src);
       <noscript>
         <style is:inline>.masonry img[data-src] { display: none; }</style>
       </noscript>
-      {photos.map((photo, i) => (
+      {tiles.map((photo, i) => (
         <button
           type="button"
           class="photo-btn card"
@@ -60,6 +77,8 @@ const slideshowImages = photos.map((p) => p.src);
         >
           <img
             data-src={photo.src.src}
+            data-srcset={photo.srcset}
+            sizes={photo.srcset && sizes}
             alt=""
             decoding="async"
             width={photo.src.width}
@@ -70,6 +89,8 @@ const slideshowImages = photos.map((p) => p.src);
           <noscript>
             <img
               src={photo.src.src}
+              srcset={photo.srcset}
+              sizes={photo.srcset && sizes}
               alt=""
               loading="lazy"
               width={photo.src.width}
@@ -84,9 +105,7 @@ const slideshowImages = photos.map((p) => p.src);
 </Base>
 
 <script>
-  import { wireGalleryImages } from '@/lib/gallery-images';
   import { wirePhotoLightbox } from '@/lib/lightbox';
-  wireGalleryImages();
   wirePhotoLightbox('.photo-btn');
 </script>
 

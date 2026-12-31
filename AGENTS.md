@@ -23,7 +23,7 @@ npm run check:og     # OG painted bounds, overlap, spacing, and clipping checks
 npm run check:mobile # All built pages: Chromium/Firefox/WebKit touch, 320/393/430/852px, light/dark, mobile axe
 npm run check:interactions # Chromium/Firefox clipboard, search, keyboard, print, and theme checks
 npm run check:consistency # All pages: shared control styles in both themes/locales, mobile/desktop
-npm run build-assets # rebuild icon, fonts, QR code, and GitHub card images
+npm run build-assets # rebuild icon, fonts, QR code, GitHub cards, and gallery thumbnails
 npm run sync-bibtex    # refresh src/data/bibtex.json from CrossRef
 ```
 
@@ -74,6 +74,7 @@ Each page's `getStaticPaths` is evaluated independently by Astro and **must be a
 2. `scripts/build-fonts.mjs` — populates `public/fonts/`.
 3. `scripts/build-qr.mjs` — generates `public/qr.png` from the deployment URL (used in the CV PDF footer / share contexts).
 4. `scripts/build-github-og.mjs` — prepares self-hosted GitHub card images under `public/github-og/`.
+5. `scripts/build-gallery.mjs` — generates WebP thumbnails for JPEG photos in `.cache/gallery-thumbnails/`. The gallery keeps the originals for slideshow and lightbox views.
 
 Icon inputs support PNG, JPEG, GIF, and BMP, up to 4 MiB, 4096 pixels per edge, and 4 million total pixels. Header and PNG expansion checks run before decoding in a separate process with a 15-second deadline. Unsupported or invalid inputs retain the last usable icon. GitHub card images recover from the ordinary cache or the published site before requesting fresh previews. Fresh previews use the repository page's published `og:image`; the legacy fixed URL is only a fallback when that metadata is unavailable. HTML and image fetches use the bounded public-URL helpers. Historical CI artifacts are not downloaded or extracted.
 

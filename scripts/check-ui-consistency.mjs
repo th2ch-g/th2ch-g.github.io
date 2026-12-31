@@ -32,8 +32,9 @@ async function visit(page, origin, path) {
   if (await page.locator('pre.mermaid').count()) {
     await page.waitForFunction(() => [...document.querySelectorAll('pre.mermaid')].every((node) => node.querySelector(':scope > svg')));
   }
-  // Normalize only the gallery's intentionally randomized build-time order.
+  // Load offscreen images before comparing full-page screenshots.
   await page.evaluate(async () => {
+    window.dispatchEvent(new Event('beforeprint'));
     const masonry = document.querySelector('.masonry');
     if (masonry) {
       const buttons = [...masonry.querySelectorAll('.photo-btn')];
@@ -45,11 +46,16 @@ async function visit(page, origin, path) {
       masonry.append(...buttons);
       for (const button of buttons) {
         const image = button.querySelector('img');
-        if (image.dataset.src) image.src = image.dataset.src;
+        if (image.dataset.src) {
+          image.src = image.dataset.src;
+          delete image.dataset.src;
+        }
+        image.decoding = 'sync';
       }
     }
     await Promise.all([...document.querySelectorAll('main img[src], .brand-icon')].map((image) => {
       image.loading = 'eager';
+      if (image.matches('.masonry img')) return image.decode();
       return image.decode().catch(() => {});
     }));
   });

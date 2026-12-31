@@ -40,6 +40,9 @@ async function readTiles(page) {
     const rect = image.getBoundingClientRect();
     return {
       src: new URL(image.dataset.src || image.src, location.href).href,
+      preview: image.currentSrc,
+      variants: (image.dataset.srcset || image.srcset).split(', ').filter(Boolean)
+        .map((entry) => new URL(entry.split(' ')[0], location.href).href),
       left: rect.left + scrollX, top: rect.top + scrollY, bottom: rect.bottom + scrollY,
       width: rect.width, height: rect.height,
       expectedRatio: Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
@@ -75,11 +78,18 @@ async function checkViewportLoading(browser, path, viewport) {
     const tiles = await readTiles(page);
     assert.ok(tiles.length > 0, 'Gallery checks need at least one image');
     assertStableTiles(pendingTiles, tiles);
-    const expected = new Set(tiles.filter((tile) => tile.top <= viewport.height + 301 && tile.bottom >= -301)
-      .map((tile) => tile.src));
+    const nearby = tiles.filter((tile) => tile.top <= viewport.height + 301 && tile.bottom >= -301);
+    const expected = new Set(nearby.map((tile) => tile.preview));
     tiles.slice(0, 2).forEach((tile) => expected.add(tile.src));
-    const initial = tiles.filter((tile) => requests.has(tile.src));
-    assert.deepEqual(initial.filter((tile) => !expected.has(tile.src)), [], 'Distant tiles were fetched');
+    const candidates = new Set(tiles.flatMap((tile) => [tile.src, ...tile.variants]));
+    const initial = [...requests].filter((url) => candidates.has(url));
+    assert.deepEqual(initial.filter((url) => !expected.has(url)), [], 'Fetched a distant or unselected image');
+    for (const tile of nearby) {
+      assert.ok(requests.has(tile.preview), 'A nearby tile did not load');
+      if (tile.variants.length && tile.width < 320) {
+        assert.notEqual(tile.preview, tile.src, 'A small tile downloaded the full-size photo');
+      }
+    }
     assert.equal(await page.locator('.photo-slideshow img[src]').count(), Math.min(2, tiles.length),
       'Prefetch must stop at one adjacent frame');
     for (const tile of tiles) {
@@ -88,6 +98,13 @@ async function checkViewportLoading(browser, path, viewport) {
     }
     console.log(`[gallery] ${browser.browserType().name()} ${path} ${viewport.width}px: ${initial.length}/${tiles.length} initial images`);
 
+    const thumbnail = nearby.find((tile) => tile.preview !== tile.src);
+    if (thumbnail) {
+      await page.locator('.photo-btn').nth(tiles.indexOf(thumbnail)).click();
+      await page.waitForFunction((src) => document.querySelector('.lightbox-img').src === src, thumbnail.src);
+      await page.locator('.lightbox-close').click();
+      await page.locator('#lightbox').waitFor({ state: 'hidden' });
+    }
     // Opening the last preview must work even though its tile has no src yet.
     await page.locator('.photo-btn').first().click();
     if (tiles.length > 1) await page.locator('.lightbox-prev').click();

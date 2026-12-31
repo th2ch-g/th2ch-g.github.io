@@ -33,6 +33,8 @@ async function checkHomeLoading(browser) {
     const { page, requests, errors } = await newPage(browser, { deviceScaleFactor });
     try {
       await page.goto(server.url, { waitUntil: 'networkidle' });
+      assert.ok(!requests.some((url) => url.startsWith('https://www.googletagmanager.com/')),
+        'Local page views must not load Analytics');
       const scripts = requests.filter((url) => url.startsWith(server.url + '/') && new URL(url).pathname.endsWith('.js'));
       assert.ok(scripts.length <= 3, `Home requested ${scripts.length} scripts: ${scripts.join(', ')}`);
       assert.equal(await page.locator('#lightbox').count(), 0, 'Home includes the gallery overlay');
@@ -52,6 +54,72 @@ async function checkHomeLoading(browser) {
     } finally {
       await page.close();
     }
+  }
+}
+
+async function checkAnalytics(browser) {
+  const home = pages.find(({ path }) => path === '/').html;
+  const tag = 'https://www.googletagmanager.com/gtag/js';
+  if (!home.includes(tag)) return;
+  const { page, requests, errors } = await newPage(browser);
+  try {
+    await page.route(server.url + '/', (route) => route.fulfill({
+      contentType: 'text/html',
+      body: home.replace(/const productionHost = "[^"]+";/g, 'const productionHost = location.hostname;'),
+    }));
+    await page.route(tag + '**', (route) => route.fulfill({
+      contentType: 'application/javascript', body: 'window.__tagReady = true;',
+    }));
+    await page.goto(server.url);
+    await page.waitForFunction(() => window.__tagReady);
+    const { commands, paint, request } = await page.evaluate((tag) => ({
+      commands: window.dataLayer.map((args) => args[0]),
+      paint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+      request: performance.getEntriesByType('resource').find((entry) => entry.name.startsWith(tag))?.startTime,
+    }), tag);
+    assert.deepEqual(commands, ['js', 'config']);
+    if (paint !== undefined) assert.ok(request >= paint, 'Analytics competed with first paint');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(requests.filter((url) => url.startsWith(tag)).length, 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkPostImages(browser, path, mode) {
+  const { page, requests, errors } = await newPage(browser, { javaScriptEnabled: mode !== 'no-js' });
+  try {
+    if (mode === 'no-observer') await page.addInitScript(() => { delete window.IntersectionObserver; });
+    await page.route(server.url + encodeURI(path), async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text()).replace('</head>', '<style>article .prose{padding-top:3000px}</style></head>');
+      await route.fulfill({ response, body });
+    });
+    await page.goto(server.url + path, { waitUntil: 'networkidle' });
+    const pending = page.locator('article img[data-post-src^="/"]');
+    if (mode === 'no-js') {
+      assert.equal(await pending.first().isVisible(), false);
+      const fallback = page.locator('article noscript img[src^="/"]').first();
+      assert.equal(await fallback.isVisible(), true);
+      await fallback.scrollIntoViewIfNeeded();
+      assert.ok(await fallback.evaluate((img) => img.complete && img.naturalWidth > 0));
+    } else if (mode === 'no-observer') {
+      assert.equal(await pending.count(), 0);
+      const last = page.locator('article img[src^="/"]').last();
+      await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, await last.elementHandle());
+    } else {
+      const image = await pending.last().elementHandle();
+      const src = new URL(await image.getAttribute('data-post-src'), server.url).href;
+      assert.ok(!requests.includes(src), 'Fetched a distant post image');
+      if (mode === 'print') await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+      else await image.scrollIntoViewIfNeeded();
+      await page.waitForFunction((img) => img.complete && img.naturalWidth > 0, image);
+      assert.ok(requests.includes(src));
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
   }
 }
 
@@ -145,6 +213,13 @@ try {
     const browser = await engine.launch();
     try {
       await checkHomeLoading(browser);
+      await checkAnalytics(browser);
+      const illustrated = pages.find(({ html }) => html.includes('data-post-src="/'));
+      if (illustrated) {
+        for (const mode of ['scroll', 'print', 'no-js', 'no-observer']) {
+          await checkPostImages(browser, illustrated.path, mode);
+        }
+      }
       for (const { path } of diagrams) await checkDiagramThemes(browser, path);
       const post = pages.find(({ path }) => /^\/posts\/[^/]+\/$/.test(path));
       if (post) await checkDiagramThemes(browser, post.path, true);
@@ -152,7 +227,7 @@ try {
       if (tweets.length) {
         for (const mode of ['blocked', 'no-js', 'no-observer']) await checkTweets(browser, tweets[0].path, mode);
       }
-      console.log(`[loading] ${engine.name()}: icon density, deferred embeds and fallbacks passed`);
+      console.log(`[loading] ${engine.name()}: home, analytics, post images, embeds and fallbacks passed`);
     } finally {
       await browser.close();
     }

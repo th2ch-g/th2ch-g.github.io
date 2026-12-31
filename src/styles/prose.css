@@ -91,10 +91,12 @@
 /* Single-image paragraph (bare image URL promoted by remark-link-card, or
    an `![](url)` literal with empty alt that remark-figure-caption skips).
    `<figure>`-wrapped variants are styled separately as `.md-figure`. */
-.prose p:has(> img:only-child) {
+.prose p:has(> img:only-child),
+.prose p:has(> img:first-child + noscript:last-child) {
   margin: 1.5rem auto;
   text-align: center;
 }
+.prose img[data-post-src] { opacity: 0; }
 
 /* Implicit figures produced by `src/plugins/remark-figure-caption.mjs`.
    A standalone `![alt](url)` line becomes `<figure class="md-figure">`

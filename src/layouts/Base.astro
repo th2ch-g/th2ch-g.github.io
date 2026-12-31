@@ -11,6 +11,7 @@ import { getProfileMeta } from '@/lib/content';
 import type { ImageMetadata } from 'astro';
 import { getRelativeLocaleUrl, getLocaleFileUrl } from '@/lib/locale-url';
 import { versionOgImage } from '@/lib/og-version';
+import { deferPostImages } from '@/lib/post-images';
 
 interface Props {
   title: string;
@@ -57,7 +58,8 @@ const googleAnalyticsId = meta.integrations.analytics?.googleAnalyticsId;
 const productionHost = Astro.site?.hostname;
 // Inspect the rendered slot so math works in any content collection without
 // adding a render-blocking stylesheet to pages that contain no formulae.
-const content = await Astro.slots.render('default');
+const rendered = await Astro.slots.render('default');
+const content = article ? deferPostImages(rendered) : rendered;
 const hasMath = content.includes('class="katex"');
 
 // Site-wide description fallback: the verbatim bio. Ensures no page
@@ -293,9 +295,11 @@ const japaneseMetadata = {
     </script>
     <link rel="preload" href={monaSansLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     {hasMath && <link rel="stylesheet" href={katexStyles} />}
+    {article && <noscript><style is:inline>article img[data-post-src] { display: none !important; }</style></noscript>}
     <script>
       import { onReady } from '@/lib/dom-ready';
       import { setupLinkCardImages } from '@/lib/link-card-images';
+      import { setupDeferredImages } from '@/lib/deferred-images';
       import { setupCodeCopy } from '@/lib/code-copy';
       import { setupLocaleLinks, updateLanguageSwitcher } from '@/lib/locale-client';
       import { wireNavToggles } from '@/lib/nav-toggle';
@@ -309,6 +313,7 @@ const japaneseMetadata = {
         window.addEventListener('hashchange', updateLanguageSwitcher);
         setupSearch();
         setupLinkCardImages();
+        setupDeferredImages();
         setupCodeCopy();
         document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
           button.addEventListener('click', () => {
@@ -472,10 +477,30 @@ const japaneseMetadata = {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', googleAnalyticsId);
-          const script = document.createElement('script');
-          script.async = true;
-          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
-          document.head.appendChild(script);
+          let loaded = false;
+          let observer;
+          const load = () => {
+            if (loaded) return;
+            loaded = true;
+            observer?.disconnect();
+            document.removeEventListener('visibilitychange', load);
+            clearTimeout(timeout);
+            const script = document.createElement('script');
+            script.async = true;
+            script.fetchPriority = 'low';
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleAnalyticsId)}`;
+            document.head.appendChild(script);
+          };
+          const timeout = setTimeout(load, 2000);
+          document.addEventListener('visibilitychange', load);
+          if (window.PerformanceObserver?.supportedEntryTypes?.includes('paint')) {
+            observer = new PerformanceObserver((list) => {
+              if (list.getEntriesByName('first-contentful-paint').length) load();
+            });
+            observer.observe({ type: 'paint', buffered: true });
+          } else {
+            document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(() => requestAnimationFrame(load)));
+          }
         })();
       </script>
     )}
