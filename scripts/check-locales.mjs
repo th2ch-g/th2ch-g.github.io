@@ -5,8 +5,19 @@ import { parseFrontmatter } from '@astrojs/markdown-remark';
 import { chromium, firefox, webkit } from 'playwright';
 import { startStaticServer } from './lib/static-server.mjs';
 import { browserEngines } from './lib/browser-engines.mjs';
+import { renderedPages } from './lib/rendered-pages.mjs';
 
-const server = await startStaticServer(resolve(import.meta.dirname, '../dist'));
+const distDir = resolve(import.meta.dirname, '../dist');
+const pages = renderedPages(distDir);
+const routes = new Set(pages.map(({ path }) => path));
+for (const { path, html } of pages) {
+  for (const [, href] of html.matchAll(/<a\b[^>]*?\shref="(\/[^"]*)"/g)) {
+    const target = href.split(/[?#]/)[0];
+    assert.ok(!routes.has(`${target}/`), `Missing trailing slash on ${path}: ${href}`);
+  }
+}
+
+const server = await startStaticServer(distDir);
 try {
   for (const path of ['/sitemap.xml', '/sitemap-index.xml', '/sitemap-0.xml', '/sitemap-images.xml', '/sitemap.xsl', '/indexnow-key.txt']) {
     assert.equal((await fetch(server.url + path)).status, 404, `${path} is still published`);
@@ -98,7 +109,7 @@ try {
         assert.equal(JSON.parse(graph)['@graph'].find((node) => node['@type'] === 'Person').name, identity.name);
         assert.equal(await page.locator('link[rel="webmention"], link[rel="pingback"]').count(), 0);
 
-        await page.goto(`${server.url}/contact?lang=${lang}`, { waitUntil: 'networkidle' });
+        await page.goto(`${server.url}/contact/?lang=${lang}`, { waitUntil: 'networkidle' });
         assert.equal(await page.locator('[data-contact-lang]').getAttribute('data-contact-lang'), lang);
         assert.equal(await page.locator('.contact-form').count(), 1);
         const form = new URL(await page.locator('.contact-form').getAttribute('src'));
@@ -123,7 +134,7 @@ try {
             assert.equal(await alternative.innerText(), otherLang === 'ja' ? 'See Japanese pages' : 'See English pages');
             assert.equal(await alternative.getAttribute('hreflang'), otherLang);
             await alternative.click();
-            await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === '/posts' && url.searchParams.get('lang') === otherLang);
+            await page.waitForURL(`${server.url}/posts/?lang=${otherLang}`);
             assert.equal(await page.locator('[data-post-row]').count(), otherPosts.length);
           }
         } else {
@@ -166,7 +177,7 @@ try {
       const legacy = new URL(post.url, server.url).pathname;
       await page.goto(`${server.url}/${post.lang}${legacy}?tag=beta#main-content`, { waitUntil: 'networkidle' });
       const redirected = new URL(page.url());
-      assert.equal(redirected.pathname.replace(/\/$/, ''), legacy.replace(/\/$/, ''));
+      assert.equal(redirected.pathname, legacy);
       assert.equal(redirected.searchParams.get('lang'), post.lang);
       assert.equal(redirected.searchParams.get('tag'), 'beta');
       assert.equal(redirected.hash, '#main-content');

@@ -412,11 +412,10 @@ async function checkNavigationAndGallery(browser) {
   assert.ok(navigation);
   await page.mouse.click(8, navigation.y + navigation.height + 16);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false', 'Outside click leaves navigation open');
-  for (const [key, destination] of [['b', '/posts?lang=ja'], ['p', '/gallery?lang=ja'], ['c', '/?lang=ja#cv'], ['h', '/?lang=ja']]) {
-    const target = new URL(destination, server.url);
+  for (const [key, destination] of [['b', '/posts/?lang=ja'], ['p', '/gallery/?lang=ja'], ['c', '/?lang=ja#cv'], ['h', '/?lang=ja']]) {
     await page.keyboard.press('g');
     await page.keyboard.press(key);
-    await page.waitForURL((location) => `${location.pathname.replace(/\/$/, '')}${location.search}${location.hash}` === `${target.pathname.replace(/\/$/, '')}${target.search}${target.hash}`);
+    await page.waitForURL(server.url + destination);
     await page.waitForLoadState('networkidle');
   }
   await page.goto(server.url + '/gallery/', { waitUntil: 'networkidle' });

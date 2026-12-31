@@ -54,15 +54,11 @@ async function assertHomeLocales() {
     && new URL(post.url, url).pathname === legacyPostPath);
   for (const [from, to] of [
     ['/en/', '/?lang=en'], ['/cv/', '/?lang=ja#cv'], ['/en/cv/', '/?lang=en#cv'], ['/ja/', '/?lang=ja'],
-    ['/en/posts/', '/posts?lang=en'], ['/en/contact/', '/contact?lang=en'],
+    ['/en/posts/', '/posts/?lang=en'], ['/en/contact/', '/contact/?lang=en'],
     [`/en${legacyPostPath}`, `${hasEnglishPost ? legacyPostPath : '/posts/'}?lang=en`],
   ]) {
-    const target = new URL(to, url);
     await page.goto(`${url}${from}`, { waitUntil: 'domcontentloaded' });
-    await page.waitForURL((location) =>
-      location.pathname.replace(/\/$/, '') + location.search + location.hash ===
-      target.pathname.replace(/\/$/, '') + target.search + target.hash,
-    );
+    await page.waitForURL(url + to);
     await page.locator('main').waitFor();
   }
   await page.close();

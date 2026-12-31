@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
+import type { Lang } from '@/i18n/ui';
 import { getProfileMeta } from '@/lib/content';
+import { getRelativeLocaleUrl } from '@/lib/locale-url';
 import { requireSite } from '@/lib/site';
 
 // llms.txt — sitemap-style hint for LLM crawlers. Generated entirely
@@ -8,7 +10,8 @@ import { requireSite } from '@/lib/site';
 // composed from siteHandle + the CV introduction; if
 // any of those are blank the surrounding punctuation collapses.
 export const GET: APIRoute = async (context) => {
-  const site = requireSite(context).toString().replace(/\/$/, '');
+  const site = requireSite(context);
+  const pageUrl = (lang: Lang, path: string) => new URL(getRelativeLocaleUrl(lang, path), site).href;
   const meta = await getProfileMeta('en');
   const repoUrl = meta.repo ? `https://github.com/${meta.repo}` : undefined;
 
@@ -27,15 +30,15 @@ export const GET: APIRoute = async (context) => {
     '',
     '## Site map',
     '',
-    `- [Home (en)](${site}/?lang=en): profile and academic / professional CV; default language.`,
-    `- [Home (ja)](${site}/?lang=ja): Japanese profile and CV.`,
-    `- [Posts (en)](${site}/posts?lang=en): technical and personal posts available in English.`,
-    `- [Posts (ja)](${site}/posts?lang=ja)`,
-    `- [Gallery (en)](${site}/gallery?lang=en): photographs.`,
-    `- [Gallery (ja)](${site}/gallery?lang=ja)`,
-    `- [Contact (en)](${site}/contact?lang=en): contact form.`,
-    `- [Contact (ja)](${site}/contact?lang=ja)`,
-    `- [Sitemap](${site}/sitemap?lang=en)`,
+    `- [Home (en)](${pageUrl('en', '/')}): profile and academic / professional CV; default language.`,
+    `- [Home (ja)](${pageUrl('ja', '/')}): Japanese profile and CV.`,
+    `- [Posts (en)](${pageUrl('en', '/posts')}): technical and personal posts available in English.`,
+    `- [Posts (ja)](${pageUrl('ja', '/posts')})`,
+    `- [Gallery (en)](${pageUrl('en', '/gallery')}): photographs.`,
+    `- [Gallery (ja)](${pageUrl('ja', '/gallery')})`,
+    `- [Contact (en)](${pageUrl('en', '/contact')}): contact form.`,
+    `- [Contact (ja)](${pageUrl('ja', '/contact')})`,
+    `- [Sitemap](${pageUrl('en', '/sitemap')})`,
   ];
 
   if (repoUrl) {

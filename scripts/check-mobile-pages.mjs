@@ -105,7 +105,7 @@ async function assertTouchFlows(context, lang) {
     await visit(page, `/?lang=${lang}`);
     await page.locator('[data-nav-toggle]').tap();
     await page.locator('.nav-list').getByRole('link', { name: 'Posts', exact: true }).tap();
-    await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === '/posts' && url.searchParams.get('lang') === lang);
+    await page.waitForURL(`${server.url}/posts/?lang=${lang}`);
     const firstPost = page.locator('[data-post-row] a').first();
     const postItems = index.items.filter((item) => item.lang === lang
       && item.url.startsWith('/posts/') && !item.url.includes('/series/') && item.date);
@@ -121,7 +121,7 @@ async function assertTouchFlows(context, lang) {
       const otherPosts = index.items.filter((item) => item.lang === otherLang && item.date && item.url.startsWith('/posts/'));
       if (otherPosts.length) {
         await page.locator('[data-post-alternative]').tap();
-        await page.waitForURL((url) => url.pathname.replace(/\/$/, '') === '/posts' && url.searchParams.get('lang') === otherLang);
+        await page.waitForURL(`${server.url}/posts/?lang=${otherLang}`);
         assert.equal(await page.locator('[data-post-row]').count(), otherPosts.length);
       }
     }

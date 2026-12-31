@@ -4,7 +4,7 @@ description: Terms of use, copyright, and disclaimer for this site.
 updatedDate: 2026-11-21
 ---
 
-This page describes the terms of use, content copyright, and disclaimer for "{{siteHandle}}" ({{site}}, hereinafter "this site"). For details on personal information, please refer to the separate [Privacy Policy](/privacy?lang=en).
+This page describes the terms of use, content copyright, and disclaimer for "{{siteHandle}}" ({{site}}, hereinafter "this site"). For details on personal information, please refer to the separate [Privacy Policy](/privacy/?lang=en).
 
 ## 1. Disclaimer
 
@@ -49,4 +49,4 @@ This policy may be changed without prior notice. When significant changes occur,
 
 ## 6. Contact
 
-For questions about this policy, please open a [GitHub issue]({{repoUrl}}/issues) or use the [contact form](/contact?lang=en).
+For questions about this policy, please open a [GitHub issue]({{repoUrl}}/issues) or use the [contact form](/contact/?lang=en).
