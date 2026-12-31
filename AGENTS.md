@@ -27,7 +27,7 @@ npm run build-assets # rebuild icon, fonts, QR code, and GitHub card images
 npm run sync-bibtex    # refresh src/data/bibtex.json from CrossRef
 ```
 
-There is no test runner, no linter, no formatter. Before pushing code or content changes, run `npm run check:local` with all three Playwright engines installed and `BROWSER_ENGINE` unset. Use `PLAYWRIGHT_BROWSERS_PATH=.cache/playwright` when installing and running repository-local browsers; use uv for Python checks. CI runs only `npm run build` and deployment; the monthly external link check runs separately (`.github/workflows/links.yml`). CI success is not evidence that local regression checks passed. Documentation-only changes need diff and relevant syntax checks instead of the full local suite.
+There is no test runner, no linter, no formatter. Before pushing code or content changes, run `npm run check:local` with all three Playwright engines installed and `BROWSER_ENGINE` unset. Use `PLAYWRIGHT_BROWSERS_PATH=.cache/playwright` when installing and running repository-local browsers; use uv for Python checks. CI runs only `npm run build` and deployment. CI success is not evidence that local regression checks passed. Documentation-only changes need diff and relevant syntax checks instead of the full local suite.
 
 Docker: `docker compose up dev` (HMR on 4321) or `up prod` (nginx on 8080).
 

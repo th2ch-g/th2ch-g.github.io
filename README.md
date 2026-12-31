@@ -41,4 +41,3 @@ reusing the npm and GitHub card caches. Type, browser, and quality checks run
 locally, so a successful Actions run confirms only the build and deployment.
 Configure branch protection to require the `build` check. Automated dependency
 updates receive this build check; they do not run the local validation suite.
-The monthly external link check remains scheduled separately.
