@@ -76,12 +76,12 @@
    [日本育種学会第143回講演会](https://jsbreeding.jp/meeting/143/), 静岡大学, 2023年3月17–18日.
 <!-- /cv:section -->
 
-## その他（査読無し）
+## その他
 
 ### 受賞
 - [Student and Early Career Researcher Award](https://www.icbbs2026.org/main/pr_awards.htm), [International Conference on Biophysics and Biomedical Sciences (ICBBS 2026)](https://www.icbbs2026.org/main/pr_awards.htm)（第64回日本生物物理学会年会）, 2026年11月.
 
-### ポスター発表
+### ポスター発表（査読無し）
 
 1. <span class="cv-presenter-marker">◯</span> **<u>堀立樹</u>**, **森脇由隆**, **石谷隆一郎**.
    "Structural Sampling with Distance Restrained Biomolecular Complex Structure Prediction Model"

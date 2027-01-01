@@ -78,12 +78,12 @@ Japanese🇯🇵
    [The 143rd Meeting of the Japanese Society of Breeding](https://jsbreeding.jp/meeting/143/), Shizuoka University, March 17-18, 2023.
 <!-- /cv:section -->
 
-## Others (non-peer-reviewed)
+## Others
 
 ### Awards
 - [Student and Early Career Researcher Award](https://www.icbbs2026.org/main/pr_awards.htm), [International Conference on Biophysics and Biomedical Sciences (ICBBS 2026): The 64th Annual Meeting of the Biophysical Society of Japan](https://www.icbbs2026.org/main/pr_awards.htm), November 2026.
 
-### Posters
+### Poster Presentations (non-peer-reviewed)
 
 1. <span class="cv-presenter-marker">◯</span> **<u>Tatsuki Hori</u>**, **Yoshitaka Moriwaki**, **Ryuichiro Ishitani**.
    "Structural Sampling with Distance Restrained Biomolecular Complex Structure Prediction Model"
